@@ -2,7 +2,7 @@
 set -eu
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
-themes="$HOME/.config/kitty/themes"
+kitty="$HOME/.config/kitty"
 
 # A pane cannot see which kitty window shows it, so the theme travels per tmux session.
 # state:focused, not --self: a background launch has no KITTY_WINDOW_ID.
@@ -29,7 +29,7 @@ case "${1:-toggle}" in
     *) echo "usage: ${0##*/} [dark|light|toggle]" >&2; exit 2 ;;
 esac
 
-if [ "$mode" = dark ]; then theme="$themes/alabaster-dark.conf"; else theme="$themes/vs-light.conf"; fi
+if [ "$mode" = dark ]; then theme="$kitty/dark-theme.auto.conf"; else theme="$kitty/light-theme.auto.conf"; fi
 
 mkdir -p "${state%/*}"
 printf '%s\n' "$mode" > "$state"
