@@ -44,7 +44,9 @@ duplicate, not something to merge away.
 - Comments: none unless the code is unreadable without one, or it names a source (`:h`,
   spec, the command that proved the behaviour). Never restate the code, and prefix an
   existing comment `OUT OF DATE:` in the same change that invalidates it. A known limit
-  gets one line: `shortcut: <the limit>, <when to upgrade>`.
+  gets one line: `shortcut: <the limit>, <when to upgrade>`. A change's rationale belongs
+  in the reply, never in a comment next to the new lines: no "this flips X because Y"
+  notes, those are explanations to the user.
 - Write directly: lead with the answer, short sentences, active voice, no filler. Define
   a term before use unless the user used it.
 - State the assumptions and tradeoffs that are not obvious. Examples in the

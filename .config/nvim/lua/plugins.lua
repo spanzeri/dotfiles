@@ -394,6 +394,18 @@ cmp.setup({
     },
 })
 
+-- blink only applies its cmdline keys on the ModeChanged patterns it lists
+-- (blink/cmp/keymap/init.lua, patterns 'n:c', 'nt:c', ...), which miss a prompt
+-- opened from terminal mode, e.g. the dap config picker. Without them Tab and
+-- <C-y> do nothing in vim.fn.input() prompts.
+vim.api.nvim_create_autocmd('CmdlineEnter', {
+    callback = function()
+        vim.schedule(function()
+            pcall(function() require('blink.cmp.keymap').ensure_mappings() end)
+        end)
+    end,
+})
+
 
 -- LSP and Mason (manage language server protocols)
 
@@ -602,7 +614,6 @@ local function set_dap_cwd()
 end
 
 if vim.fn.executable('gdb') == 1 then
-    local cpptools_ext = (is_windows and '.cmd') or ''
     dap.adapters.cpptools = {
         type    = 'executable';
         name    = 'cpptools',
@@ -626,25 +637,32 @@ dap.adapters.codelldb = {
 
 local exe_launch_opts = {}
 local function split_command(cmd)
-    local args = {}
-    local word = ''
-    local quoted = false
+    local args, word, quote = {}, nil, nil
+    local i = 1
 
-    for ch in cmd:gmatch('.') do
-        if ch == '"' then
-            quoted = not quoted
-        elseif ch:match('%s') and not quoted then
-            if word ~= '' then
+    while i <= #cmd do
+        local ch = cmd:sub(i, i)
+        if ch == '\\' and quote ~= "'" then
+            i = i + 1
+            word = (word or '') .. cmd:sub(i, i)
+        elseif quote then
+            if ch == quote then quote = nil else word = word .. ch end
+        elseif ch == '"' or ch == "'" then
+            quote = ch
+            word = word or ''
+        elseif ch:match('%s') then
+            if word then
                 args[#args + 1] = word
-                word = ''
+                word = nil
             end
         else
-            word = word .. ch
+            word = (word or '') .. ch
         end
+        i = i + 1
     end
 
-    assert(not quoted, 'Unclosed quote in debug command')
-    if word ~= '' then
+    assert(quote == nil, 'Unclosed quote in debug command')
+    if word then
         args[#args + 1] = word
     end
     return args
