@@ -105,7 +105,8 @@ vim.keymap.set('n', '<leader>bd', MiniBufremove.delete, { desc = '[b]uffer [d]el
 
 -- Snacks (QOL plugins)
 
-require('snacks').setup({
+local snacks = require('snacks')
+snacks.setup({
     image = {
         math = {
             latex = {
@@ -127,6 +128,7 @@ require('snacks').setup({
         },
     }
 })
+table.insert(snacks.image.config.formats, 'ppm')
 
 
 -- FZF (fuzzy finder)
@@ -518,11 +520,51 @@ vim.lsp.config('zls', {
 vim.lsp.config('jsonls', {
     settings = { json = { validate = { enable = true } } },
 })
+-- Local Jails build. JAILS_MODE=direct (default) | gdb | wrapper; see
+-- ~/projects/jails/sam-keep/PLAN-nvim.md
+local jails_repo = '/home/sam/projects/jails'
+local jails_modes = {
+    direct = { jails_repo .. '/bin/jails' },
+    gdb = { jails_repo .. '/sam-keep/dev/jails-gdb' },
+    wrapper = { jails_repo .. '/sam-keep/dev/jails-lsp' },
+}
+local jails_log = vim.fn.expand('~/.cache/jails-dev/crash.log')
+
+local function jails_record(line)
+    vim.fn.mkdir(vim.fn.fnamemodify(jails_log, ':h'), 'p')
+    vim.fn.writefile({ os.date('%F %T ') .. line }, jails_log, 'a')
+end
+
 vim.lsp.config('jails', {
-    cmd = { 'jails' },
+    cmd = jails_modes[vim.env.JAILS_MODE or 'direct'] or jails_modes.direct,
     filetypes = { 'jai' },
-    root_markers = { 'first.jai', 'build.jai', '.git' },
+    root_markers = { 'jails.json', 'first.jai', 'build.jai', '.git' },
+    on_exit = function(code, signal, client_id)
+        if code == 0 and signal == 0 then return end
+        local line = string.format('client=%d code=%d signal=%d', client_id, code, signal)
+        -- on_exit runs in a fast event context: no vim.fn, no vim.notify
+        vim.schedule(function()
+            jails_record('exit ' .. line)
+            vim.notify('jails died: ' .. line, vim.log.levels.ERROR)
+        end)
+    end,
 })
+
+vim.api.nvim_create_user_command('JailsRebuild', function()
+    vim.system({ 'jai-linux', 'build.jai', '-', '-release' }, { cwd = jails_repo }, function(result)
+        vim.schedule(function()
+            if result.code ~= 0 then
+                jails_record('build failed rc=' .. result.code)
+                vim.notify('jails build failed (rc=' .. result.code .. '), see :messages', vim.log.levels.ERROR)
+                return
+            end
+            jails_record('built')
+            vim.notify('jails rebuilt')
+            -- :lsp restart (nvim 0.12); a dead client has nothing to restart
+            if not pcall(vim.cmd, 'lsp restart jails') then vim.cmd('edit') end
+        end)
+    end)
+end, { desc = 'Rebuild local Jails and restart the LSP' })
 
 vim.diagnostic.config({
     virtual_lines = true,
@@ -575,7 +617,7 @@ local dap = require('dap') local dapui = require('dapui') dapui.setup({ controls
                     size = 0.25
                 }
             },
-            position = 'right',
+            position = "left",
             size = 50,
         }, {
             elements = { {

@@ -36,5 +36,5 @@ if [[ -n $KITTY_WINDOW_ID ]]; then
 	export PI_IMAGE_PROTOCOL=kitty
 fi
 
-# Added by Unsloth setup
-export PATH="/home/sam/.local/share/../bin:$PATH"
+export PATH="/home/sam/.local/share/bin:$PATH"
+

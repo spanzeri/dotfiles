@@ -9,7 +9,11 @@ Everything in this skill was checked against the local install. JAI is beta and
 its surface moves every release, so **do not write JAI from memory of JAI**: read
 the local doc for the construct, then let the compiler judge.
 
-Version: `beta 0.2.030, 2 July 2026` — read it with `head -1 ~/.local/opt/jai/CHANGELOG.txt`.
+Version: `beta 0.3.001` — "The Macro Revamp Beta", the first release with
+first-class `Scope` types and reworked macros. It is the top entry in
+`~/.local/opt/jai/CHANGELOG.txt` and carries no date (the last dated entry below
+it, 0.2.032, is 26 November 2026). Read the current one with
+`head -1 ~/.local/opt/jai/CHANGELOG.txt`.
 `jai-linux -version` prints nothing (exit 0, zero bytes) on this build.
 
 ## Install
@@ -22,8 +26,13 @@ Version: `beta 0.2.030, 2 July 2026` — read it with `head -1 ~/.local/opt/jai/
 | Linker | `~/.local/opt/jai/bin/lld-linux`, invoked for you |
 
 `#import "Basic";` finds `~/.local/opt/jai/modules` with no env var and no
-`-import_dir`: the path is baked into the binary (the link line contains
-`-L /home/sam/.local/opt/jai/modules/` even when compiling from `/tmp`).
+`-import_dir`: the compiler derives `modules/` from its own executable location,
+not from a baked-in absolute path (that was true up to 0.2.x). Prove it by
+copying the tree elsewhere — a copy at `/tmp/jai-reloc/moved/bin/jai-linux`
+linked `-L /tmp/jai-reloc/moved/modules/`. Consequence: the `~/.local/bin`
+symlink is safe, because the real path is what gets resolved (from `/tmp` the
+installed compiler still linked `-L /home/sam/.local/opt/jai/modules/`). A second
+checkout of a beta needs no env var, only its own `bin/`+`modules/` pair.
 
 Prerequisites from `README.txt`: Windows needs a Windows SDK plus a Visual C++
 Redistributable (`redist/` ships `winsdksetup.exe`); macOS needs libpthreads;
@@ -99,7 +108,7 @@ files:
 | Cross-compiling | `950_cross-compiling/` (host vs target, toolchains) |
 | Design stance | `999_temperance.jai` (why JAI avoids growing code) |
 
-For a feature name, grep `CHANGELOG.txt` (9634 lines) before assuming it exists:
+For a feature name, grep `CHANGELOG.txt` (10091 lines in 0.3.001) before assuming it exists:
 `grep -n "flat_pool" ~/.local/opt/jai/CHANGELOG.txt`. Some `how_to` text is
 stale relative to this build — see the traps below.
 
@@ -119,6 +128,17 @@ stale relative to this build — see the traps below.
 - **`Pool` has no `init_pool`.** Real API: `get(*pool, bytes)`, `set_allocators(*pool)`, `pool_allocator_proc`, `reset(*pool)`, `release(*pool)`. Its own header says prefer `modules/Flat_Pool.jai`.
 - **No `#print` directive.** Compile-time printing is `#run print("...\n");`. Directives with zero occurrences in this tree: `#packed` `#optional` `#from` `#generated_from` `#polymorphic` `#foreign_library` `#breakpoint` `#require` `#defers`.
 - **In module comments, `examples/foo.jai` means that module's own examples dir.** `modules/Sound_Player` points at `examples/audio.jai`; the file is really `modules/Sound_Player/examples/audio.jai`, not `~/.local/opt/jai/examples/audio.jai`.
+
+Deprecation warning seen in 0.3.001 (everything above is a hard error; this one
+only warns and the build still succeeds). `` `defer x; `` prints:
+
+```text
+Warning: Backticked defer is deprecated and will be removed soon.
+Please use defer,scope(s) instead.
+```
+
+See `CHANGELOG.txt` under 0.3.001 for the `Scope` replacement. Seen at
+`~/explore/Jails/server/program.jai:1056`.
 
 ## Memory and context, by default
 
