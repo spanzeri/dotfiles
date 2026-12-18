@@ -638,6 +638,18 @@ function M.load()
     hi("DapUIStepOut",           c.accent_lt, c.none)
     hi("DapUIWinSelect",         c.gold,    c.none, "bold")
 
+    -- ── Plugin: compile-mode ────────────────────────────────────────────
+    hi("CompileModeMessageRow",       c.purple, c.none)
+    hi("CompileModeMessageCol",       c.teal,   c.none)
+    hi("CompileModeError",            c.red,    c.none)
+    hi("CompileModeWarning",          c.amber,  c.none)
+    hi("CompileModeInfo",             c.green,  c.none)
+    hi("CompileModeCommandOutput",    c.fg_dim, c.none)
+    hi("CompileModeDirectoryMessage", c.fg_dim, c.none)
+    hi("CompileModeOutputFile",       c.mauve,  c.none)
+    hi("CompileModeCheckResult",      c.gold,   c.none, "bold")
+    hi("CompileModeCheckTarget",      c.gold,   c.none)
+
     -- ── Plugin: minuet ──────────────────────────────────────────────────
     link("MinuetVirtualText", "NonText")
 

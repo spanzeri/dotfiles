@@ -1,5 +1,10 @@
 # JAI module map + graphics path
 
+OUT OF DATE for the installed 0.3.003: the lists below were generated against
+0.2.030 and predate the Scope/macro rework. Known change since: `nvtt` was
+removed in 0.3.003 (kept out of the tables below). Re-run the lookup recipe
+against the live tree before relying on a module's presence or parameters.
+
 Lookup recipe (all of the lists below came from these commands):
 
 ```sh
@@ -19,7 +24,7 @@ ls ~/.local/opt/jai/examples                        # top-level examples
 | Basic building blocks | `Basic` (has `tests.jai`, `Print.jai`, `Array.jai`, `String_Builder.jai`, `Simple_String.jai`, `Int128.jai`, `Memory_Debugger.jai`, `Temporary_Storage_Flat_Pool.jai`, `Temporary_Storage_Paged_Alloc.jai`, `posix.jai`, `linux.jai`, `windows.jai`, `osx.jai`, `Apollo_Time.jai`, `float_to_string.jai`, `string_to_float.jai`, `examples`) `String` `System` `File` `File_Utilities` `File_Watcher` `Text_File_Handler` `Hash` `Hash_Table.jai` `xxHash` `meow_hash` `Crc.jai` `md5.jai` `Base64.jai` `Sort.jai` `IntroSort.jai` `RadixSort.jai` `Bit_Operations.jai` `Bit_Array.jai` `Bucket_Array.jai` `Random.jai` `PCG.jai` `Math` `Sloppy_Math.jai` `Float16.jai` `Unicode` `Deep_Copy.jai` `Color_Interpolation.jai` `Srgb.jai` `Ico_File.jai` `Icon.jai` `lz4` `Zip_File_Directory.jai` `Adpcm.jai` `Wav_File.jai` `Mail.jai` `Curl` `Command_Line.jai` `Protocol_For_Memory_Visualization.jai` `Memory` `Debug` |
 | Allocators | `Default_Allocator` `Overwriting_Allocator` `Unmapping_Allocator` `Remap_Context.jai` `Pool.jai` `Flat_Pool.jai` (Basic's temp storage backends above) |
 | Concurrency / OS services | `Thread` `Atomics.jai` `Shared_Memory_Channel.jai` `Process` `Socket` `POSIX` `Clipboard` `Subtitles.jai` `Keymap` |
-| Imaging / media | `stb_image` `stb_image_resize` `stb_image_write` `stb_vorbis` `pl_mpeg` `freetype` (`freetype-2.12.1` is the vendored source tree) `meshoptimizer` `nvtt` `Sound_Player` |
+| Imaging / media | `stb_image` `stb_image_resize` `stb_image_write` `stb_vorbis` `pl_mpeg` `freetype` (`freetype-2.12.1` is the vendored source tree) `meshoptimizer` `Sound_Player` |
 | Graphics | `Simp` `Window_Creation` `Window_Type.jai` `Input` `ImGui` `GetRect` `GetRect_LeftHanded` `GL` `SDL` `Vulkan` `MojoShader` `Metal` `d3d11` `d3d12` `d3d_compiler` `dxgi` `dxc_compiler` `nvidia_aftermath` `Gamepad` |
 | OS layers | `Windows.jai` `Windows_Registry.jai` `Windows_Resources.jai` `Windows_Utf8.jai` `Linux` `X11` `macOS` `Objective_C` `iOS` `Android` `POSIX` |
 
@@ -32,7 +37,7 @@ ls ~/.local/opt/jai/examples                        # top-level examples
 
 | Only meaningful on | Modules |
 |---|---|
-| Windows | `d3d11` `d3d12` `d3d_compiler` `dxgi` `dxc_compiler` `nvidia_aftermath` `nvtt` `Windows_Registry` `Windows_Resources` `Windows_Utf8` `BuildCpp` `modules/*/windows.jai` |
+| Windows | `d3d11` `d3d12` `d3d_compiler` `dxgi` `dxc_compiler` `nvidia_aftermath` `Windows_Registry` `Windows_Resources` `Windows_Utf8` `BuildCpp` `modules/*/windows.jai` |
 | macOS / iOS | `Metal` `Objective_C` `iOS` `macOS` `MacOS_Bundler.jai` `modules/*/macos.jai` |
 | Android | `Android` (with `bindings.jai`, `Toolchain/`) |
 | Linux | `X11` `Linux` `modules/*/linux.jai`, `modules/Input/x11.jai`, `modules/Socket/generated_linux.jai`, `modules/Vulkan/generated_linux.jai`, `modules/ImGui/linux`, `modules/SDL/linux`, `modules/Gamepad/linux.jai` |

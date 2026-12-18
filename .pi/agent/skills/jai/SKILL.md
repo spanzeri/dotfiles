@@ -1,6 +1,6 @@
 ---
 name: jai
-description: Write, build and debug JAI (.jai) with the local jai/jai-linux compiler. Beta-0.2 syntax traps, build.jai metaprograms, module map, Simp windowing. Load for any JAI task.
+description: Write, build and debug JAI (.jai) with the local jai/jai-linux compiler. Beta-0.3 syntax traps, Scope/using macro patterns, build.jai metaprograms, module map, Simp windowing. Load for any JAI task.
 ---
 
 # JAI
@@ -9,10 +9,13 @@ Everything in this skill was checked against the local install. JAI is beta and
 its surface moves every release, so **do not write JAI from memory of JAI**: read
 the local doc for the construct, then let the compiler judge.
 
-Version: `beta 0.3.001` — "The Macro Revamp Beta", the first release with
-first-class `Scope` types and reworked macros. It is the top entry in
+Version: `beta 0.3.003` — it finishes the 0.3.x macro revamp: the backticked
+statements `` `defer ``, `` `push_context `` and `` `return `` are now hard
+errors (replacements: `defer,scope(x)`, `push_context,defer_pop(scope)`,
+`return,invoker`), and remaining backtick use warns. 0.3.002 (6 December 2026)
+added `using` on a Scope and `return,macro_constant`. It is the top entry in
 `~/.local/opt/jai/CHANGELOG.txt` and carries no date (the last dated entry below
-it, 0.2.032, is 26 November 2026). Read the current one with
+it, 0.3.002, is 6 December 2026). Read the current one with
 `head -1 ~/.local/opt/jai/CHANGELOG.txt`.
 `jai-linux -version` prints nothing (exit 0, zero bytes) on this build.
 
@@ -108,11 +111,15 @@ files:
 | Cross-compiling | `950_cross-compiling/` (host vs target, toolchains) |
 | Design stance | `999_temperance.jai` (why JAI avoids growing code) |
 
-For a feature name, grep `CHANGELOG.txt` (10091 lines in 0.3.001) before assuming it exists:
+For a feature name, grep `CHANGELOG.txt` (10198 lines in 0.3.003) before assuming it exists:
 `grep -n "flat_pool" ~/.local/opt/jai/CHANGELOG.txt`. Some `how_to` text is
 stale relative to this build — see the traps below.
 
 ## Traps in this beta (each one produced a real compiler error here)
+
+Re-verified against 0.3.003: directive `;`, `int` 64-bit, the `if ==`/`case`
+form, `ifx ... then`, plain `defer`, `push_context`, and modules/
+relocatability. The 0.3.002/003 changelogs change nothing else below.
 
 - **Directives need `;`** — `#import "Basic"` bare → parse error. Same for `#load`, `#add_context`.
 - **`int` is 64-bit.** `#assert size_of(int) == 4;` fails; `== 8` compiles.
@@ -128,17 +135,43 @@ stale relative to this build — see the traps below.
 - **`Pool` has no `init_pool`.** Real API: `get(*pool, bytes)`, `set_allocators(*pool)`, `pool_allocator_proc`, `reset(*pool)`, `release(*pool)`. Its own header says prefer `modules/Flat_Pool.jai`.
 - **No `#print` directive.** Compile-time printing is `#run print("...\n");`. Directives with zero occurrences in this tree: `#packed` `#optional` `#from` `#generated_from` `#polymorphic` `#foreign_library` `#breakpoint` `#require` `#defers`.
 - **In module comments, `examples/foo.jai` means that module's own examples dir.** `modules/Sound_Player` points at `examples/audio.jai`; the file is really `modules/Sound_Player/examples/audio.jai`, not `~/.local/opt/jai/examples/audio.jai`.
+- **Backticked `` `defer ``/`` `push_context ``/`` `return `` are removed (0.3.003).** Hard errors, not warnings. `defer,scope(x)` fires the defer in a named parent scope; `push_context,defer_pop(scope)`; `return,invoker` returns from the procedure that invoked the macro. Plain `defer x;` is unaffected. Other backticks now warn (changelog claim: "removed in a future beta not too far in the future" — not probed). `modules/nvtt` is also gone.
 
-Deprecation warning seen in 0.3.001 (everything above is a hard error; this one
-only warns and the build still succeeds). `` `defer x; `` prints:
+Backtick status in 0.3.003: backticks anywhere now warn (they were silent in
+0.3.001); the three statement forms above are hard errors. The 0.3.001
+"Backticked defer is deprecated" warning no longer appears — that form is gone.
+`~/explore/Jails/server/program.jai:1056` still has `` `defer resolve_depth -= 1; ``
+inside a `#expand` macro and will not compile until converted.
 
-```text
-Warning: Backticked defer is deprecated and will be removed soon.
-Please use defer,scope(s) instead.
+## Macros returning Scopes (0.3.002/003)
+
+A `#expand` macro can return a `Scope` that stays constant at the call site;
+the caller `using`s it. The CHANGELOG examples are pseudocode — the form below
+compiles and runs (verified; the one real usage in the tree is
+`modules/Simp/immediate.jai` `CheckInit`):
+
+```jai
+Macro :: () -> Scope #expand {
+    scope :: #scope_make(null);
+    x := 7;
+    #scope_bind(scope)(x);
+    return,macro_constant scope;
+}
+
+main :: () {
+    using Macro();
+    print("x is %\n", x);
+}
 ```
 
-See `CHANGELOG.txt` under 0.3.001 for the `Scope` replacement. Seen at
-`~/explore/Jails/server/program.jai:1056`.
+Two ways the changelog's own examples mislead: the call needs parens
+(`value :: Macro();` — the bare name binds the polymorphic procedure and errors
+with "Attempt to take the lvalue of an expression that is polymorphic"), and
+`#scope_bind` takes the scope as the directive argument and the names as call
+arguments: `#scope_bind(scope)(x);`, not `#scope_bind(scope, x);`. A
+`return,macro_constant` must be the macro's only return. for_expansions get
+their iterator scope as a parameter (`iterators: Scope` in `Hash_Table.jai`),
+not from `#scope_make`.
 
 ## Memory and context, by default
 
@@ -161,6 +194,11 @@ report_memory_leaks();
 Output seen here: `----- 8 bytes in 1 allocation -----` with `New .../Basic/module.jai:364` and `main /tmp/.../md2.jai:4`.
 
 ## References (read on demand)
+
+Snippets in these files were compiled against **0.2.030**, two revisions before
+the installed 0.3.003. They predate the 0.3.x removals (backticked
+defer/push_context/return, `if_case`) and the Scope work; where they conflict
+with this file or the compiler, the compiler wins.
 
 - `references/syntax.md` — declarations, arrays, `for`, `if`/`case`/`ifx`, structs, enums, pointers, strings, memory, directives. Every snippet compiled here.
 - `references/build.md` — `build.jai` templates, verified vs rejected compiler flags, plugins, module parameters, workspaces, cross-compile.

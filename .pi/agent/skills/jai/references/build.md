@@ -1,5 +1,9 @@
 # Building JAI (beta 0.2.030, Linux)
 
+OUT OF DATE for the installed 0.3.003: flags and templates were verified
+against 0.2.030. Re-check with the compiler's own usage output before trusting
+them.
+
 ## One file, no build system
 
 ```sh

@@ -73,7 +73,85 @@ vim.pack.add({
     'https://github.com/rluba/jai.vim',
     'https://github.com/folke/which-key.nvim',
     'https://github.com/olimorris/codecompanion.nvim',
+    'https://github.com/ej-shafran/compile-mode.nvim',
+    'https://github.com/m00qek/baleia.nvim',
 })
+
+-- Compile mode
+vim.g.compile_mode = {
+    ansi_color = { kind = 'render' },
+    ansi_osc = { kind = 'render' },
+    use_pseudo_terminal = true,
+    ask_about_save = false,
+    error_regexp_table = {
+        odin = {
+            regex = [[^\(.\+\)(\([0-9]\+\):\([0-9]\+\)) \(W\)\?[^:]*: ]],
+            filename = 1,
+            row = 2,
+            col = 3,
+            type = { 4 },
+            priority = 2,
+        },
+        jai = {
+            regex = [[^\(.\+\):\([0-9]\+\)\,\([0-9]\+\): \(W\)\?[^:]*: ]],
+            filename = 1,
+            row = 2,
+            col = 3,
+            type = { 4 },
+            priority = 2,
+        },
+    },
+    default_command = function(ft)
+        local function find_up(names, start)
+            local dir = start
+            while dir and dir ~= '' do
+                for _, name in ipairs(names) do
+                    local path = dir .. '/' .. name
+                    if vim.fn.filereadable(path) == 1 then
+                        return path
+                    end
+                end
+                local parent = vim.fs.dirname(dir)
+                if parent == dir then
+                    break
+                end
+                dir = parent
+            end
+        end
+
+        local file = vim.fn.expand('%:p')
+        local start = file ~= '' and vim.fs.dirname(file) or vim.fn.getcwd()
+
+        if ft == 'jai' then
+            local build = find_up({ 'first.jai', 'build.jai' }, start)
+            if build ~= nil then
+                return 'jai-linux ' .. vim.fn.shellescape(build) .. ' -quiet'
+            end
+            if file ~= '' then
+                return 'jai-linux ' .. vim.fn.shellescape(file) .. ' -quiet'
+            end
+            return 'jai-linux'
+        end
+        if ft == 'odin' then
+            local makefile = find_up({ 'Makefile', 'makefile', 'GNUmakefile' }, start)
+            if makefile ~= nil then
+                return 'make -C ' .. vim.fn.shellescape(vim.fs.dirname(makefile))
+            end
+            local script = find_up({ 'build.sh', 'build.odin' }, start)
+            if script ~= nil then
+                if vim.fn.fnamemodify(script, ':t') == 'build.sh' then
+                    return 'sh ' .. vim.fn.shellescape(script)
+                end
+                return 'odin run ' .. vim.fn.shellescape(script) .. ' -file'
+            end
+            if file ~= '' then
+                return 'odin build ' .. vim.fn.shellescape(file) .. ' -file'
+            end
+            return 'odin build .'
+        end
+        return 'make -k '
+    end,
+}
 
 -- Load built-in and personal plugins
 

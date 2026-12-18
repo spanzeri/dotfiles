@@ -6,7 +6,8 @@
   "defaultModel": "qwen4-35b-a3b-ud-q4_k_xl",
   "defaultThinkingLevel": "high",
   "modelThinkingLevels": {
-    "strata/qwen3.8-flash-next-iq3_xxs": "xhigh"
+    "strata/qwen3.8-flash-next-iq3_xxs": "xhigh",
+    "strata/qwen4-35b-a3b-ud-q4_k_xl": "xhigh"
   },
   "compaction": {
     "enabled": true,
@@ -44,14 +45,15 @@
     "npm:pi-intercom",
     "npm:pi-subagents"
   ],
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-cached-compaction\",\"scope\":\"user\"}": "0.2.0",
-    "{\"source\":\"npm:pi-bro\",\"scope\":\"user\"}": "0.41.2",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
+    "{\"source\":\"npm:pi-bro\",\"scope\":\"user\"}": "0.43.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.1",
     "{\"source\":\"npm:@howaboua/pi-unicode-charts\",\"scope\":\"user\"}": "0.1.6",
-    "{\"source\":\"npm:@nicknisi/pi-session-name\",\"scope\":\"user\"}": "0.4.2",
+    "{\"source\":\"npm:@nicknisi/pi-session-name\",\"scope\":\"user\"}": "0.5.2",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
-  }
+  },
+  "radiusIntroShown": true
 }

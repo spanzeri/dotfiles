@@ -5,7 +5,7 @@ description: Operate and tune the local Strata server — which config is live, 
 
 # Strata ops
 
-Strata is Sam's local inference engine, served on `127.0.0.1:8080`, model `qwen3.8-flash-next-iq3_xxs` (125B MoE, IQ3_XXS) on an RTX 4070 Ti. Prefer the `strata` CLI over editing files by hand: it validates, keeps revisions, and journals what it did.
+Strata is Sam's local inference engine, served on `127.0.0.1:8080` on an RTX 4070 Ti (12 GiB). The live model changes; ask, don't assume — `strata status`, or `ps -eo args | grep strata` for the real flag string. As of 2026-12-09 it is `qwen4-35b-a3b-ud-q4_k_xl` on profile `launch-qwen4-q4-256k`, q4_lite engine 0.1.77, Control 0.1.78. Prefer the `strata` CLI over editing files by hand: it validates, keeps revisions, and journals what it did.
 
 ## First: which config is actually live
 
@@ -38,6 +38,14 @@ The `--plan` output is the cheapest true answer to "what would run": it pins the
 - Sampling is **per request**, not in the profile: `temperature`, `top_p`, `top_k`, `min_p`, `presence_penalty` arrive from the client (`~/.pi/agent/models.json` or the app). The engine only has `--seed`, `--top-k`, `--top-p`, `--temperature`; there is no `min_p` engine flag at all.
 - `--spec-min-p` is **not** `min_p`. It is the MTP drafter's confidence threshold for extending a verify window.
 - `--max-context 131072` is the real context ceiling; the model natively does 262,144. Client `maxTokens` + compaction `reserveTokens` must fit under it.
+
+## Qwen4-35B-A3B: what is on disk, and the two facts that cost an API call
+
+`~/explore/Strata-data/models/qwen4-35b-a3b/` holds UD-Q4_K_XL (live), UD-Q5_K_XL, UD-Q6_K_XL, two shards each: shard 1 = trunk weights, shard 2 = the PLE/engram table. Shard 2's precision tracks the quant — 11.52 GB at ≤Q4_K_XL, 15.36 GB at Q5_K_*, 21.76 GB at Q6_K and up. The 21.76 GB one is byte-identical (`sha256 537fac73…`) to ISTA-DASLab's `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf`, so a GSQ-RCO run reuses it rather than downloading 21.8 GB again.
+
+- Unsloth replaced the MTP layer inside every UD quant **in place** on 2026-12-07 (rev `252c8a4e`). Shard 1 keeps its byte size and changes hash, so a matching `.done` size proves nothing: `…UD-Q4_K_XL-00001` was `c70ce391…`, is now `df7f699d…`.
+- Strata does not draft from the model file — `--mtp` takes a `rt/` pack. A stale drafter is fixed by `tools/qwen4_mtp_rt.py --gguf MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --out mtp-rt --experts q8_0` (2.0 GB), not a 24.7 GB re-download. `tools/gsq_mtp_patch.py` is the GSQ-RCO equivalent (464 MiB, shard 1 only).
+- GSQ-RCO (ISTA-DASLab) needs engine ≥0.1.76; prep is `qwen4_split_gguf.py` (add `--iq1s-as-iq1m` for IQ2_S) → `iq_pack.py --compat-bf16` → `qwen4_mtp_rt.py --experts native`.
 
 ## CLI map
 

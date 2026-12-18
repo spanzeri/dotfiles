@@ -1,5 +1,10 @@
 # JAI syntax, verified against beta 0.2.030
 
+OUT OF DATE for the installed 0.3.003: snippets were compiled against 0.2.030.
+See SKILL.md for the 0.3.x changes (backticked defer/push_context/return
+removed, `if_case` gone, backticks warn, Scope/`using` macros) and let the
+compiler judge anything you take from here.
+
 Every snippet below either compiled and ran here (probes in `/tmp/jai_probe`,
 binary output quoted where it matters) or is copied from a file in
 `~/.local/opt/jai`. Nothing here is remembered from another JAI version.
