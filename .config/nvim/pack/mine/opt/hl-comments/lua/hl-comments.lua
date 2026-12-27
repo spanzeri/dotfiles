@@ -50,10 +50,10 @@ local function make_highlights(cfg)
         end
 
         -- User overrides
-        spec.underline = hl.underline
-        spec.bold      = hl.bold
-        spec.link      = nil
-        spec.fg        = hl.fg
+        if hl.underline ~= nil then spec.underline = hl.underline end
+        if hl.bold      ~= nil then spec.bold      = hl.bold      end
+        if hl.fg        ~= nil then spec.fg        = hl.fg        end
+        spec.link = nil
         vim.api.nvim_set_hl(0, make_hl_name(cat), spec)
     end
 end
@@ -385,26 +385,26 @@ local default_config = {
     groups = {
         {
             category = "todo",
-            keywords = { "TODO", "ToDo", "FIXME", "FixMe", "OPTIM", "Optim" },
+            keywords = { "TODO", "ToDo", "FIXME", "FixMe", "HACK", "Hack", "BUG", "Bug", "XXX" },
         },
         {
             category = "warn",
-            keywords = { "HACK", "Hack", "WARNING", "Warning", "WARN", "Warn", "IMPORTANT", "Important", "STUDY", "Study" },
+            keywords = { "WARN", "Warn", "WARNING", "Warning", "IMPORTANT", "Important", "OPTIM", "Optim", "STUDY", "Study", "REVIEW", "Review" },
         },
         {
             category = "note",
-            keywords = { "NOTE", "Note" },
+            keywords = { "NOTE", "Note", "INFO", "Info" },
         },
     },
     highlights = {
-        ["todo"] = { parent = "DiagnosticError", fg = "#C80000", underline = true, bold = false, },
-        ["warn"] = { parent = "DiagnosticWarn",  fg = "#DDDD10", underline = true, bold = false, },
-        ["note"] = { parent = "DiagnosticInfo",  fg = "#108810", underline = true, bold = false, },
+        ["todo"] = { parent = "DiagnosticError", bold = true, underline = true },
+        ["warn"] = { parent = "DiagnosticWarn",  bold = true, underline = true },
+        ["note"] = { parent = "CommentNote",     bold = true, underline = true },
     },
     syntax_fallbacks = {},
     patterns = {
-        [[\zs(<KEYWORDS>)\ze\(.*\):]],
-        [[\zs\@(<KEYWORDS>)\ze(\(.*\))?:?]],
+        [[\v<\zs(<KEYWORDS>)\ze(\s*\(.*\))?\s*:?]],
+        [[\v\zs\@<(<KEYWORDS>)\ze(\s*\(.*\))?\s*:?]],
     },
     debounce_ms = 40,
     priority = 200,

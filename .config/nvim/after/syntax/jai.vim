@@ -18,6 +18,11 @@
 "   g:jai_camel_case_types      keep the CamelCase == type guess   (default 0)
 "   g:jai_uppercase_constants   keep the ALL_CAPS == constant guess (default 1)
 
+" rluba/jai.vim links every @word in a comment to Todo, starting at the @ so
+" it shadows hl-comments' keyword matches. Let hl-comments own comment
+" keywords.
+syntax clear jaiCommentNote
+
 if !get(g:, 'jai_camel_case_types', 0)
   syntax clear jaiClass
 endif

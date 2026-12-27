@@ -12,6 +12,8 @@ local palettes = {
         bg2       = "#2d2d30", -- panels, statusline, tabline
         bg3       = "#3a3a3c", -- floats, popup menu, borders
         bg4       = "#4a4a4e", -- brighter border / scrollbar thumb
+        sep       = "#3a3a3c", -- window separator
+        ccol      = "#252526", -- colorcolumn band
 
         -- Text
         fg        = "#dcdcdc", -- plain text
@@ -74,7 +76,7 @@ local palettes = {
     },
 
     light = {
-        -- Surfaces. bg must track themes/vs-light.conf: transparent = true
+        -- Surfaces. bg must track theme/light.conf: transparent = true
         -- means kitty paints the canvas, not us.
         bg        = "#ffffff", -- editor
         bg_dim    = "#f0f0f0", -- deepest chrome (tab strip, inactive)
@@ -82,6 +84,8 @@ local palettes = {
         bg2       = "#efefef", -- panels, statusline, tabline
         bg3       = "#e4e4e4", -- floats, popup menu, borders
         bg4       = "#cbcbcb", -- stronger border / scrollbar thumb
+        sep       = "#8d8d86", -- window separator
+        ccol      = "#d6d6cb", -- colorcolumn band
 
         -- Text
         fg        = "#000000", -- plain text
@@ -100,13 +104,13 @@ local palettes = {
         blue      = "#0000ff", -- keywords
         purple    = "#8f08c4", -- control-flow keywords
         salmon    = "#a31515", -- strings
-        green     = "#008000", -- comments
-        green_doc = "#008000", -- doc comments
+        green     = "#006400", -- comments
+        green_doc = "#006400", -- doc comments
         num       = "#000000", -- numbers (plain in VS light, unlike dark)
-        teal      = "#2b91af", -- classes, types, namespaces
-        lgreen    = "#2b91af", -- interfaces, enums, constants
-        sgreen    = "#2b91af", -- structs
-        yellow    = "#795e26", -- methods
+        teal      = "#1b7c83", -- classes, types, namespaces
+        lgreen    = "#1b7c83", -- interfaces, enums, constants
+        sgreen    = "#1b7c83", -- structs
+        yellow    = "#7a4500", -- methods
         var       = "#000000", -- local variables (VS uses #001080; swapped by choice)
         member    = "#001080", -- member fields   (VS uses #000000; swapped by choice)
         param     = "#808080", -- parameters
@@ -114,7 +118,7 @@ local palettes = {
         gold      = "#ee0000", -- escapes, regex bits, current search
         mauve     = "#8a1bff", -- macros
         op        = "#000000", -- operators
-        lnum      = "#2b91af", -- line numbers
+        lnum      = "#1b7c83", -- line numbers
         lnum_cur  = "#0b216f", -- current line number
 
         -- Diagnostics / VCS
@@ -204,9 +208,9 @@ function M.load()
     hi("LineNrAbove",   c.lnum,     c.none)
     hi("LineNrBelow",   c.lnum,     c.none)
     hi("SignColumn",    c.bg4,      bg_sign)
-    hi("ColorColumn",   c.none,     c.bg1)
-    hi("VertSplit",     c.bg3,      bg)
-    hi("WinSeparator",  c.bg3,      bg)
+    hi("ColorColumn",   c.none,     c.ccol)
+    hi("VertSplit",     c.sep,      bg)
+    hi("WinSeparator",  c.sep,      bg)
     hi("Folded",        c.fg_dim,   c.bg2,    italic())
     hi("FoldColumn",    c.bg4,      bg_sign)
     hi("EndOfBuffer",   c.bg2,      c.none)
@@ -296,6 +300,7 @@ function M.load()
 
     -- ── Syntax (classic vim) ────────────────────────────────────────────
     hi("Comment",       c.green,   c.none, italic())
+    hi("CommentNote",   c.green,   c.none)
     hi("String",        c.salmon,  c.none)
     hi("Character",     c.salmon,  c.none)
     hi("Number",        c.num,     c.none)

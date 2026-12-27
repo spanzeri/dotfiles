@@ -105,10 +105,10 @@ vim.g.compile_mode = {
         local function find_up(names, start)
             local dir = start
             while dir and dir ~= '' do
-                for _, name in ipairs(names) do
+                for index, name in ipairs(names) do
                     local path = dir .. '/' .. name
                     if vim.fn.filereadable(path) == 1 then
-                        return path
+                        return path, index
                     end
                 end
                 local parent = vim.fs.dirname(dir)
@@ -123,12 +123,13 @@ vim.g.compile_mode = {
         local start = file ~= '' and vim.fs.dirname(file) or vim.fn.getcwd()
 
         if ft == 'jai' then
-            local build = find_up({ 'first.jai', 'build.jai' }, start)
+            local build_files = { 'build.jai', 'first.jai' }
+            local build, file_index = find_up(build_files, start)
             if build ~= nil then
-                return 'jai-linux ' .. vim.fn.shellescape(build) .. ' -quiet'
+                return 'jai-linux ' .. build_files[file_index]
             end
             if file ~= '' then
-                return 'jai-linux ' .. vim.fn.shellescape(file) .. ' -quiet'
+                return 'jai-linux ' .. build_files[file_index]
             end
             return 'jai-linux'
         end
@@ -172,7 +173,10 @@ require('mini.cmdline').setup()
 
 local mini_statusline = require('mini.statusline')
 mini_statusline.setup({ use_icons = true })
-mini_statusline.section_location = function() return '%2l:%-2v' end
+mini_statusline.section_location = function()
+    local rec = vim.fn.reg_recording()
+    return (rec ~= '' and ('REC @' .. rec .. ' ') or '') .. '%2l:%-2v'
+end
 
 local mini_trailspace = require('mini.trailspace')
 mini_trailspace.setup()

@@ -69,6 +69,31 @@ vim.keymap.set(compile_modes, '<leader>el', vim.diagnostic.setloclist, { desc = 
 local close_compilation = function() end
 
 if has_compile_mode then
+    -- compile-mode parks the cursor in whichever window shows the target buffer
+    -- first, which is not always the window the jump started from
+    local compile_utils = require('compile-mode.utils')
+    if compile_utils._jump_cursor_fix == nil then
+        local jump_to_error = compile_utils.jump_to_error
+        compile_utils._jump_cursor_fix = function(error, dir, smods)
+            local win = vim.api.nvim_get_current_win()
+            jump_to_error(error, dir, smods)
+            if not vim.api.nvim_win_is_valid(win) then
+                return
+            end
+
+            local row = error.row and error.row.value or 1
+            local col = math.max(0, (error.col and error.col.value or 1) - 1)
+            local buf = vim.api.nvim_win_get_buf(win)
+            for _, w in ipairs(vim.fn.win_findbuf(buf)) do
+                if w ~= win and vim.api.nvim_win_get_cursor(w)[1] == row then
+                    vim.api.nvim_win_set_cursor(win, { row, col })
+                    break
+                end
+            end
+        end
+        compile_utils.jump_to_error = compile_utils._jump_cursor_fix
+    end
+
     local function compilation_height()
         local lines = vim.o.lines
         local max_height = math.max(1, lines - vim.o.cmdheight - 3)

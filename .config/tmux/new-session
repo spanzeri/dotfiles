@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if (( $# != 0 )); then
+	printf 'usage: new-session\n' >&2
+	exit 2
+fi
+
+if [[ -z ${TMUX:-} ]]; then
+	printf 'new-session: run this from inside tmux\n' >&2
+	exit 1
+fi
+
+for cmd in tmux fzf fd; do
+	if ! command -v "$cmd" >/dev/null 2>&1; then
+		printf 'new-session: %s is required\n' "$cmd" >&2
+		exit 1
+	fi
+done
+
+if ! name="$(
+	tmux list-sessions -F '#{session_name}' |
+		fzf --print-query --layout=reverse --border=rounded --no-sort \
+			--prompt 'Session: ' --header 'Type a name and press Enter' \
+			--bind 'enter:accept-or-print-query' |
+		sed -n '1p'
+)"; then
+	exit 0
+fi
+
+if [[ -z $name ]]; then
+	printf 'new-session: session name cannot be empty\n' >&2
+	exit 1
+fi
+
+if ! directory="$(
+	{
+		printf '%s\n' "$HOME"
+		fd --type d --absolute-path --max-depth 3 . "$HOME" 2>/dev/null || true
+	} | fzf --layout=reverse --border=rounded --no-sort \
+		--prompt 'Directory: ' --header 'Choose a directory and press Enter' \
+		--preview 'ls -la {}' --preview-window 'right:50%' \
+		--bind 'enter:accept-or-print-query'
+)"; then
+	exit 0
+fi
+
+if [[ -z $directory ]]; then
+	directory=$HOME
+fi
+
+case $directory in
+	'~') directory=$HOME ;;
+	'~/'*) directory=$HOME/${directory#~/} ;;
+	/*) ;;
+	*) directory=$HOME/$directory ;;
+esac
+
+if [[ ! -d $directory ]]; then
+	printf 'new-session: not a directory: %s\n' "$directory" >&2
+	exit 1
+fi
+
+if tmux has-session -t "=$name" 2>/dev/null; then
+	printf 'new-session: session already exists: %s\n' "$name" >&2
+	exit 1
+fi
+
+tmux new-session -d -s "$name" -c "$directory"
+tmux switch-client -t "=$name"

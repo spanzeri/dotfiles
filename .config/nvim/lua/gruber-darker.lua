@@ -146,6 +146,7 @@ function M.load()
 
     -- ── Syntax (classic vim) ────────────────────────────────────────────
     hi("Comment",       c.yellow_d, c.none, italic())
+    hi("CommentNote",   c.green,    c.none)
     hi("String",        c.green,    c.none)
     hi("Character",     c.green,    c.none)
     hi("Number",        c.steel,    c.none)
